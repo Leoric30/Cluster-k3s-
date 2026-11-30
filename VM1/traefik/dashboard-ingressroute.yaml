@@ -1,0 +1,17 @@
+# Dashboard de Traefik en http://traefik.lab.local/dashboard/
+# (agrega "192.168.56.10 traefik.lab.local" al /etc/hosts de tu Fedora)
+# Usa el CRD propio de Traefik (IngressRoute), no el Ingress estándar de Kubernetes.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: traefik-dashboard
+  namespace: kube-system
+spec:
+  entryPoints:
+    - web
+  routes:
+    - match: Host(`traefik.lab.local`)
+      kind: Rule
+      services:
+        - name: api@internal
+          kind: TraefikService

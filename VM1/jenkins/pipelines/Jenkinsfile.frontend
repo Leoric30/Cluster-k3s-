@@ -1,0 +1,53 @@
+// Corre en el controlador (VM1). El código está montado en /lab/frontend.
+// En un proyecto real se usaría "checkout scm" desde Git.
+pipeline {
+  agent { label 'built-in' }
+  options {
+    timestamps()
+    buildDiscarder(logRotator(numToKeepStr: '10'))
+  }
+  environment {
+    REGISTRY = '192.168.56.10:5000'
+    IMAGE    = "${REGISTRY}/lab/frontend"
+    TAG      = "b${BUILD_NUMBER}"
+  }
+  stages {
+    stage('Contexto') {
+      steps {
+        sh 'echo "Nodo Jenkins: $(hostname)"; docker version --format "Docker {{.Server.Version}}"; kubectl get nodes -o wide'
+      }
+    }
+    stage('Build') {
+      steps {
+        dir('/lab/frontend') {
+          sh 'docker build -t $IMAGE:$TAG -t $IMAGE:latest .'
+        }
+      }
+    }
+    stage('Test') {
+      steps {
+        sh '''
+          docker run -d --name fe-test-$BUILD_NUMBER $IMAGE:$TAG
+          sleep 2
+          docker exec fe-test-$BUILD_NUMBER wget -qO- http://127.0.0.1/healthz
+        '''
+      }
+      post { always { sh 'docker rm -f fe-test-$BUILD_NUMBER || true' } }
+    }
+    stage('Push') {
+      steps {
+        sh 'docker push $IMAGE:$TAG && docker push $IMAGE:latest'
+      }
+    }
+    stage('Deploy') {
+      steps {
+        sh '''
+          kubectl apply -f /lab/k3s/manifests/
+          kubectl -n lab set image deployment/frontend frontend=$IMAGE:$TAG
+          kubectl -n lab rollout status deployment/frontend --timeout=180s
+          kubectl -n lab get pods -l app=frontend -o wide
+        '''
+      }
+    }
+  }
+}

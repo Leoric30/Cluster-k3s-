@@ -1,0 +1,28 @@
+# Reglas de entrada que Traefik (VM1) aplica a TODO el clúster.
+# El Service "backend" lo crea VM2 (VM2/k3s/manifests); hasta entonces /api responde 404/503.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: lab
+  namespace: lab
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+spec:
+  ingressClassName: traefik
+  rules:
+    - http:                    # sin "host": responde a 192.168.56.10 y a cualquier nombre
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: backend
+                port:
+                  number: 8000
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  number: 80

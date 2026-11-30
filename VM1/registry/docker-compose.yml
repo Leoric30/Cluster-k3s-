@@ -1,0 +1,16 @@
+# Registry privado de imágenes: 192.168.56.10:5000
+# VM1 (frontend) y VM2 (backend) hacen push aquí; K3s (ambos nodos) hace pull desde aquí.
+services:
+  registry:
+    image: registry:2.8.3
+    container_name: registry
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      REGISTRY_STORAGE_DELETE_ENABLED: "true"
+    volumes:
+      - registry_data:/var/lib/registry
+
+volumes:
+  registry_data:

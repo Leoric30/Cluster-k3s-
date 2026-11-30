@@ -1,0 +1,9 @@
+# /etc/netplan/60-hostonly.yaml  (permisos 600)
+# Adaptador 1 = NAT (enp0s3, DHCP)  ·  Adaptador 2 = Host-only vboxnet0 (enp0s8, IP fija)
+network:
+  version: 2
+  ethernets:
+    enp0s8:
+      dhcp4: false
+      addresses:
+        - 192.168.56.11/24

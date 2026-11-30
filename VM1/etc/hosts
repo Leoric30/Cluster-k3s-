@@ -1,0 +1,11 @@
+127.0.0.1 localhost
+127.0.1.1 ubuntuserver
+
+# >>> cluster-lab
+192.168.56.10  ubuntuserver   traefik.lab.local  app.lab.local
+192.168.56.11  backend-vm
+# <<< cluster-lab
+
+::1     ip6-localhost ip6-loopback
+ff02::1 ip6-allnodes
+ff02::2 ip6-allrouters

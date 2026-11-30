@@ -1,0 +1,15 @@
+# Se copia a /var/lib/rancher/k3s/server/manifests/traefik-config.yaml
+# K3s instala Traefik con Helm; un HelmChartConfig modifica sus "values" sin reinstalar a mano.
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: traefik
+  namespace: kube-system
+spec:
+  valuesContent: |-
+    # Traefik (la puerta de entrada) vive en VM1, igual que en el diagrama
+    nodeSelector:
+      lab.cluster/rol: frontend
+    logs:
+      access:
+        enabled: true   # kubectl -n kube-system logs deploy/traefik  -> ver cada petición

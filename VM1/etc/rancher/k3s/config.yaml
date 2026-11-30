@@ -1,0 +1,21 @@
+# /etc/rancher/k3s/config.yaml  — VM1 = SERVIDOR K3s (control plane)
+# K3s lee este archivo al arrancar; equivale a pasar flags a "k3s server".
+
+node-name: ubuntuserver
+node-ip: 192.168.56.10            # IP de la red host-only (NO la de NAT 10.0.2.15)
+advertise-address: 192.168.56.10  # IP que el API server anuncia a los agentes
+flannel-iface: enp0s8             # Fuerza a flannel (VXLAN) a usar la red host-only
+tls-san:                          # Nombres/IPs válidos en el certificado del API server
+  - 192.168.56.10
+  - ubuntuserver
+
+# Token compartido del clúster. VM2 usa EXACTAMENTE el mismo valor para unirse.
+# En producción NO se deja fijo: se lee de /var/lib/rancher/k3s/server/node-token
+token: lab-k3s-token-CAMBIAME
+
+# kubeconfig legible por usuarios normales (solo para laboratorio)
+write-kubeconfig-mode: "0644"
+
+node-label:
+  - lab.cluster/rol=frontend                     # Aquí se programan frontend y Traefik
+  - svccontroller.k3s.cattle.io/enablelb=true    # ServiceLB (puertos 80/443) solo en este nodo

@@ -1,0 +1,14 @@
+# Traefik (VM1) envía /api aquí; el Service reparte entre los 2 pods de backend-vm.
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: lab
+spec:
+  type: ClusterIP
+  selector:
+    app: backend
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http

@@ -1,0 +1,25 @@
+server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # Probe de Kubernetes (readiness/liveness)
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    # Identidad del pod que atendió la petición (variables inyectadas por Downward API)
+    location = /frontend-info {
+        default_type application/json;
+        add_header Cache-Control "no-store";
+        return 200 '{"pod":"${POD_NAME}","nodo":"${NODE_NAME}","ip":"${POD_IP}","version":"${APP_VERSION}"}';
+    }
+
+    # /api/* NO llega aquí: Traefik lo envía directo al Service del backend.
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

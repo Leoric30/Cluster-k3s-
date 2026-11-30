@@ -1,0 +1,26 @@
+# Agente Jenkins (OPCIONAL) de VM2.  Requiere Jenkins corriendo en VM1.
+#   ./obtener-secreto.sh      -> escribe JENKINS_SECRET en .env
+#   docker compose up -d --build
+services:
+  jenkins-agent:
+    build: .
+    image: lab/jenkins-agent:local
+    container_name: jenkins-agent
+    restart: unless-stopped
+    user: root
+    environment:
+      JENKINS_URL: http://192.168.56.10:8080/
+      JENKINS_AGENT_NAME: backend-vm
+      JENKINS_SECRET: ${JENKINS_SECRET:?Falta JENKINS_SECRET en .env (ejecuta ./obtener-secreto.sh)}
+      JENKINS_WEB_SOCKET: "true"
+      JENKINS_AGENT_WORKDIR: /home/jenkins/agent
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${KUBECONFIG_HOST:-~/.kube/config}:/root/.kube/config:ro
+      - ../backend:/lab/backend:ro
+      - ../postgres:/lab/postgres:ro
+      - ../k3s/manifests:/lab/k3s/manifests:ro
+      - agent_work:/home/jenkins/agent
+
+volumes:
+  agent_work:

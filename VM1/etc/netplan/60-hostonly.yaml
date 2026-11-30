@@ -1,0 +1,11 @@
+# /etc/netplan/60-hostonly.yaml  (permisos 600)
+# Adaptador 1 de VirtualBox = NAT (internet)     -> enp0s3 (DHCP, lo maneja cloud-init)
+# Adaptador 2 de VirtualBox = Host-only vboxnet0 -> enp0s8 (IP fija del clúster)
+# Verifica el nombre real de tu interfaz con:  ip -br a
+network:
+  version: 2
+  ethernets:
+    enp0s8:
+      dhcp4: false
+      addresses:
+        - 192.168.56.10/24

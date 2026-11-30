@@ -1,0 +1,49 @@
+# Configuration as Code: Jenkins arranca ya configurado (sin asistente inicial).
+jenkins:
+  systemMessage: "Jenkins del Cluster Lab — controlador en ubuntuserver (192.168.56.10)"
+  numExecutors: 2
+  labelString: "ubuntuserver frontend"
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "admin"
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+  # Nodo agente que corre en VM2 (ver VM2/jenkins). Se conecta por WebSocket al puerto 8080.
+  nodes:
+    - permanent:
+        name: "backend-vm"
+        labelString: "backend-vm backend docker"
+        numExecutors: 1
+        remoteFS: "/home/jenkins/agent"
+        launcher:
+          inbound:
+            webSocket: true
+
+unclassified:
+  location:
+    url: "http://192.168.56.10:8080/"
+
+jobs:
+  - script: |
+      pipelineJob('frontend') {
+        description('VM1: build de la imagen del frontend, push al registry y despliegue en K3s')
+        definition {
+          cps {
+            script(new File('/lab/pipelines/Jenkinsfile.frontend').text)
+            sandbox(true)
+          }
+        }
+      }
+      pipelineJob('backend') {
+        description('VM2 (agente backend-vm): build de la imagen del backend, push y despliegue en K3s')
+        definition {
+          cps {
+            script(new File('/lab/pipelines/Jenkinsfile.backend').text)
+            sandbox(true)
+          }
+        }
+      }

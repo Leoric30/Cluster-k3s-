@@ -1,0 +1,4 @@
+.env
+.ultimo-tag-*
+__pycache__/
+.pytest_cache/

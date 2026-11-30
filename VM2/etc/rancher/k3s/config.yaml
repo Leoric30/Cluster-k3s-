@@ -1,0 +1,12 @@
+# /etc/rancher/k3s/config.yaml  — VM2 = AGENTE K3s (worker)
+# Equivale a "k3s agent --server ... --token ...".
+
+server: https://192.168.56.10:6443   # API del servidor en VM1
+token: lab-k3s-token-CAMBIAME        # el MISMO valor que VM1/etc/rancher/k3s/config.yaml
+
+node-name: backend-vm
+node-ip: 192.168.56.11
+flannel-iface: enp0s8
+
+node-label:
+  - lab.cluster/rol=backend          # Aquí se programan backend y PostgreSQL

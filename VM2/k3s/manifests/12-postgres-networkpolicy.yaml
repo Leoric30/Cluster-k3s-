@@ -1,0 +1,21 @@
+# Solo los pods con app=backend pueden abrir conexiones al puerto 5432 de PostgreSQL.
+# K3s aplica NetworkPolicies con su controlador embebido (kube-router).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: postgres-solo-backend
+  namespace: lab
+spec:
+  podSelector:
+    matchLabels:
+      app: postgres
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: backend
+      ports:
+        - protocol: TCP
+          port: 5432

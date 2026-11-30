@@ -1,0 +1,25 @@
+# Jenkins (OPCIONAL) en VM1: http://192.168.56.10:8080   usuario: admin
+# Levantar:  cd ~/VM1/jenkins && cp -n .env.example .env && docker compose up -d --build
+services:
+  jenkins:
+    build: .
+    image: lab/jenkins:local
+    container_name: jenkins
+    restart: unless-stopped
+    network_mode: host          # 8080 en 192.168.56.10 y acceso a 127.0.0.1:6443 (API de K3s)
+    user: root                  # simplifica el acceso a docker.sock (solo laboratorio)
+    environment:
+      JAVA_OPTS: "-Djenkins.install.runSetupWizard=false -Xmx512m"
+      CASC_JENKINS_CONFIG: /var/jenkins_home/casc/jenkins.yaml
+      JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD:-admin123}
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - ./casc:/var/jenkins_home/casc:ro
+      - ./pipelines:/lab/pipelines:ro
+      - ../frontend:/lab/frontend:ro
+      - ../k3s/manifests:/lab/k3s/manifests:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /etc/rancher/k3s/k3s.yaml:/root/.kube/config:ro
+
+volumes:
+  jenkins_home:

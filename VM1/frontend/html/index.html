@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cluster Lab K3s</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Cluster Lab · K3s</h1>
+    <p>Petición: navegador → Traefik (VM1) → frontend / backend → PostgreSQL (VM2)</p>
+  </header>
+
+  <main>
+    <section class="grid">
+      <article class="card" id="card-front">
+        <h2>Frontend <small>VM1 · ubuntuserver</small></h2>
+        <dl id="front"><dt>Estado</dt><dd>cargando…</dd></dl>
+      </article>
+      <article class="card" id="card-back">
+        <h2>Backend <small>VM2 · backend-vm</small></h2>
+        <dl id="back"><dt>Estado</dt><dd>cargando…</dd></dl>
+      </article>
+      <article class="card" id="card-db">
+        <h2>PostgreSQL <small>VM2 · backend-vm</small></h2>
+        <dl id="db"><dt>Estado</dt><dd>cargando…</dd></dl>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Balanceo de carga</h2>
+      <p>Hace 20 peticiones a <code>/api/health</code> y cuenta qué pod respondió cada una.</p>
+      <button id="btn-balanceo">Probar balanceo</button>
+      <ul id="balanceo" class="barras"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Notas <small>(guardadas en PostgreSQL)</small></h2>
+      <form id="form-nota">
+        <input id="texto" maxlength="280" placeholder="Escribe una nota…" required>
+        <button type="submit">Guardar</button>
+      </form>
+      <ul id="notas"></ul>
+    </section>
+  </main>
+
+  <footer>
+    <button id="btn-refrescar">Refrescar</button>
+    <a href="/api/docs" target="_blank" rel="noopener">API docs (Swagger)</a>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

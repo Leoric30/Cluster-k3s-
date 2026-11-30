@@ -1,0 +1,51 @@
+// Se define en el controlador (VM1) pero se EJECUTA en el agente "backend-vm" (VM2).
+// Ahí están montados /lab/backend, /lab/postgres y /lab/k3s/manifests (de la carpeta VM2).
+pipeline {
+  agent { label 'backend-vm' }
+  options {
+    timestamps()
+    buildDiscarder(logRotator(numToKeepStr: '10'))
+  }
+  environment {
+    REGISTRY = '192.168.56.10:5000'
+    IMAGE    = "${REGISTRY}/lab/backend"
+    TAG      = "b${BUILD_NUMBER}"
+  }
+  stages {
+    stage('Contexto') {
+      steps {
+        sh 'echo "Nodo Jenkins: $NODE_NAME"; docker version --format "Docker {{.Server.Version}}"; kubectl get nodes -o wide'
+      }
+    }
+    stage('Build') {
+      steps {
+        dir('/lab/backend') {
+          sh 'docker build -t $IMAGE:$TAG -t $IMAGE:latest .'
+        }
+      }
+    }
+    stage('Test') {
+      steps {
+        sh 'docker run --rm --entrypoint python $IMAGE:$TAG -c "import app.main; print(\'import OK\')"'
+      }
+    }
+    stage('Push') {
+      steps {
+        sh 'docker push $IMAGE:$TAG && docker push $IMAGE:latest'
+      }
+    }
+    stage('Deploy') {
+      steps {
+        sh '''
+          kubectl apply -f /lab/k3s/manifests/00-namespace.yaml
+          kubectl -n lab create configmap postgres-init \
+            --from-file=init.sql=/lab/postgres/init.sql --dry-run=client -o yaml | kubectl apply -f -
+          kubectl apply -f /lab/k3s/manifests/
+          kubectl -n lab set image deployment/backend backend=$IMAGE:$TAG
+          kubectl -n lab rollout status deployment/backend --timeout=180s
+          kubectl -n lab get pods -o wide
+        '''
+      }
+    }
+  }
+}
